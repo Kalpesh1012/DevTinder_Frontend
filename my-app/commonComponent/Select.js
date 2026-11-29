@@ -20,6 +20,7 @@ export default function Select({
         <select
           id={selectId}
           name={name}
+          defaultValue=""
           className={`h-12 w-full appearance-none rounded-xl border border-white/10 bg-[#1b1830] px-4 pr-10 text-sm text-white outline-none transition focus:border-[#ff4b7a] focus:ring-2 focus:ring-[#ff4b7a]/25 ${className}`}
           {...props}
         >

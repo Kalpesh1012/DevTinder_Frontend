@@ -1,11 +1,15 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import Button from "@/commonComponent/Button";
 import Input from "@/commonComponent/Input";
 
 export default function LoginForm() {
+  const router = useRouter();
+
   function handleSubmit(event) {
     event.preventDefault();
+    router.push("/feed");
   }
 
   return (
@@ -33,7 +37,9 @@ export default function LoginForm() {
 
       <div className="mt-6 flex flex-col gap-3">
         <Button type="submit">Sign in</Button>
-        <Button variant="outline">Create account</Button>
+        <Button variant="outline" href="/signup">
+          Create account
+        </Button>
       </div>
     </form>
   );
