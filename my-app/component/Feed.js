@@ -1,9 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import Button from "@/commonComponent/Button";
+import NavBar from "@/component/NavBar";
 
 const DEVELOPERS = [
   {
@@ -435,25 +435,7 @@ export default function Feed() {
         {announcement}
       </p>
 
-      <header className="relative z-20 flex h-16 shrink-0 items-center justify-between px-4 sm:px-6">
-        <Link href="/feed" aria-label="DevTinder" className="inline-flex items-center">
-          <Image
-            src="/logo-name.png"
-            alt=""
-            width={428}
-            height={112}
-            priority
-            className="h-8 w-auto sm:h-9"
-          />
-        </Link>
-        <Link
-          href="/signup"
-          aria-label="Your profile"
-          className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-[#1b1730] ring-1 ring-white/15 transition hover:ring-[#ff4b7a]/70"
-        >
-          <Image src="/logo.png" alt="" width={22} height={26} className="h-6 w-auto" />
-        </Link>
-      </header>
+      <NavBar />
 
       <div className="relative z-10 mx-auto flex min-h-0 w-full max-w-100 flex-1 flex-col px-4">
         <p className="mb-3 h-5 shrink-0 text-center text-sm text-[#a39eb4]">{hint}</p>
