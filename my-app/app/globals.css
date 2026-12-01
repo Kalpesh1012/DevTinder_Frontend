@@ -37,6 +37,19 @@ input:-webkit-autofill:focus {
   }
 }
 
+@keyframes heart-beat {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.14);
+  }
+  70% {
+    transform: scale(0.94);
+  }
+}
+
 @keyframes feed-rise {
   from {
     opacity: 0;

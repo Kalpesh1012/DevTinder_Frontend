@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import Button from "@/commonComponent/Button";
+import PageLoader from "@/commonComponent/PageLoader";
 import NavBar from "@/component/NavBar";
 import { useAuthHydrated, useAuthStore } from "@/store/authStore";
 
@@ -10,6 +12,40 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:7777";
 function photoOf(user) {
   const pictures = Array.isArray(user?.profilePicture) ? user.profilePicture : [];
   return pictures.find((photo) => /^https?:\/\//i.test(String(photo || "").trim())) || "";
+}
+
+function safeMessage(body, fallback) {
+  const message = typeof body?.message === "string" ? body.message.trim() : "";
+  if (message && !message.includes("<") && message.length < 180) return message;
+  return fallback;
+}
+
+function EmptyRequests() {
+  return (
+    <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">
+      <div className="relative flex h-24 w-24 items-center justify-center">
+        <span className="absolute inset-0 rounded-full bg-[#ff4b7a]/20 blur-2xl" />
+        <span className="relative flex h-20 w-20 items-center justify-center rounded-full border border-[#ff4b7a]/25 bg-[#16131f] shadow-[0_0_0_8px_rgba(255,75,122,0.06)]">
+          <svg viewBox="0 0 24 24" className="h-8 w-8 text-[#ff4b7a]" aria-hidden="true">
+            <path
+              d="M12 20.6 10.6 19.3C5.4 14.6 2 11.5 2 7.8 2 4.9 4.2 2.8 7 2.8c1.6 0 3.2.8 4.2 2 1-1.2 2.6-2 4.2-2 2.8 0 5 2.1 5 5 0 3.7-3.4 6.8-8.6 11.5L12 20.6Z"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </span>
+      </div>
+      <h2 className="mt-6 text-2xl font-bold tracking-tight text-white">No new requests</h2>
+      <p className="mt-2 max-w-xs text-sm leading-6 text-[#a39eb4]">
+        When someone wants to pair with you, they will show up here.
+      </p>
+      <div className="mt-6 w-full max-w-xs">
+        <Button href="/feed">Discover people</Button>
+      </div>
+    </div>
+  );
 }
 
 function toCard(request) {
@@ -63,7 +99,7 @@ export default function Requests() {
         }
 
         if (!response.ok) {
-          if (!cancelled) setError(body?.message || "Could not load requests.");
+          if (!cancelled) setError(safeMessage(body, "Could not load requests."));
           return;
         }
 
@@ -101,7 +137,7 @@ export default function Requests() {
       }
 
       if (!response.ok || !body?.data) {
-        setError(body?.message || "Could not update this request.");
+        setError(safeMessage(body, "Could not update this request."));
         return;
       }
 
@@ -116,11 +152,15 @@ export default function Requests() {
   return (
     <main className="flex min-h-dvh flex-col bg-[#0e0c16] text-white">
       <NavBar />
-      <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 py-6 sm:px-6 sm:py-8">
-        {error ? <p className="mb-6 text-sm text-[#ff4b7a]">{error}</p> : null}
-
+      <div
+        className={`mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 sm:px-6 ${
+          !hydrated || loading || (!error && token && requests.length === 0) ? "" : "py-6 sm:py-8"
+        }`}
+      >
         {!hydrated || loading ? (
-          <p className="text-sm text-[#a39eb4]">Loading requests...</p>
+          <PageLoader label="Loading requests" />
+        ) : error ? (
+          <p className="text-sm text-[#ff4b7a]">{error}</p>
         ) : !token ? (
           <div className="rounded-2xl border border-dashed border-white/10 px-4 py-12 text-center">
             <p className="text-sm text-[#a39eb4]">Sign in to see people who want to pair with you.</p>
@@ -129,9 +169,7 @@ export default function Requests() {
             </Link>
           </div>
         ) : requests.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-white/10 px-4 py-12 text-center text-sm text-[#a39eb4]">
-            No new requests.
-          </p>
+          <EmptyRequests />
         ) : (
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {requests.map((person) => (
