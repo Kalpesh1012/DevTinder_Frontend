@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { useAuthHydrated, useAuthStore } from "@/store/authStore";
 
 const LINKS = [
   { href: "/feed", label: "Discover" },
@@ -14,8 +15,15 @@ const LINKS = [
 export default function NavBar() {
   const pathname = usePathname();
   const router = useRouter();
+  const logoutStore = useAuthStore((state) => state.logout);
+  const user = useAuthStore((state) => state.user);
+  const hydrated = useAuthHydrated();
   const [open, setOpen] = useState(false);
   const menuRef = useRef(null);
+  const profilePhoto = hydrated ? user?.profilePicture?.[0] : "";
+  const displayName = hydrated
+    ? [user?.firstName, user?.lastName].filter(Boolean).join(" ")
+    : "";
 
   useEffect(() => {
     if (!open) return;
@@ -38,6 +46,7 @@ export default function NavBar() {
 
   function logout() {
     setOpen(false);
+    logoutStore();
     router.push("/");
   }
 
@@ -86,13 +95,20 @@ export default function NavBar() {
             open ? "ring-[#ff4b7a]" : "ring-white/15 hover:ring-[#ff4b7a]/70"
           }`}
         >
-          <Image src="/logo.png" alt="" width={22} height={26} className="h-6 w-auto" />
+          {profilePhoto ? (
+            <img src={profilePhoto} alt="" className="h-full w-full object-cover" />
+          ) : (
+            <Image src="/logo.png" alt="" width={22} height={26} className="h-6 w-auto" />
+          )}
         </button>
         {open ? (
           <div
             role="menu"
             className="absolute top-full right-0 z-40 mt-2 min-w-36 overflow-hidden rounded-xl border border-white/10 bg-[#1b1730] p-1 shadow-[0_16px_40px_rgba(0,0,0,0.45)]"
           >
+            {displayName ? (
+              <p className="px-3 py-2 text-xs font-medium text-[#a39eb4]">{displayName}</p>
+            ) : null}
             <Link
               href="/profile"
               role="menuitem"
